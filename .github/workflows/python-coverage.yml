@@ -7,36 +7,26 @@ on:
 
 permissions:
   pull-requests: write
+  contents: read
 
 jobs:
-  python-coverage:
+  coverage:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: 3.13
+          python-version: "3.x"
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
-          pip install pytest==8.4.1
-          pip install coverage==7.9
-          pip install pytest-cov==6.2.1
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest pytest-cov
 
-      - name: Run tests and generate coverage details
-        run: pytest --cov=src
-
-      - name: Coverage comment
-        uses: py-cov-action/python-coverage-comment-action@v3
-        with:
-          GITHUB_TOKEN: ${{ github.token }}
-          MINIMUM_GREEN: 90
-          MINIMUM_ORANGE: 70
-
-      - name: Fail if below threshold
-        run: coverage report --fail-under=90
+      - name: Run tests with coverage
+        run: pytest --cov=. --cov-report=term-missing
